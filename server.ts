@@ -8,7 +8,7 @@ const Schema = z.object({
 });
 
 app.post("/transformers", (req, res) => {
-    console.log(Schema.safeParse(req.body))
+  console.log(Schema.safeParse(req.body));
   const result = Schema.safeParse(req.body);
 
   if (!result.success) {
@@ -19,12 +19,14 @@ app.post("/transformers", (req, res) => {
   res.status(201).json({ data: result.data });
 });
 
-app.use((err: any, req: Request, res: Response, next: NextFunction)=>{
-    if(err.type = "entity.parse.failed"){
-        res.status(400).json({message: "Invalid JSON"});
-        return;
-    }
-    next(err);
-})
+app.use((err: any, req: Request, res: Response, next: NextFunction) => {
+  if ((err.type = "entity.parse.failed")) {
+    res.status(400).json({ message: "Invalid JSON" });
+    return;
+  }
+  next(err);
+});
 
-app.listen(3000, ()=> console.log("http://locahost:3000"))
+
+
+app.listen(3000, () => console.log("http://locahost:3000"));
