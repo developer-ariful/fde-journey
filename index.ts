@@ -22,7 +22,7 @@ const Transformer = z.object({
 
 const input = {
   serial: "TR-101",
-  kva: 10,
+  kva: 300,
   phone: "01712345678",
   phase: "single",
   receivedDate: "2020-05-25",
@@ -33,7 +33,7 @@ const input = {
 const ValidTransformer = Transformer.refine(
   async (data) => {
     const allowed = await pool.query("SELECT kva::float8 FROM kva_options WHERE phase = $1 AND is_active = true",
-        ["single"]);
+        ["three"]);
     return allowed.rows.map(t=> t.kva).includes(data.kva)
   },
   { message: "This KVA is not valid for the selected phase", path: ["kva"] },
