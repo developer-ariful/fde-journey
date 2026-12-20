@@ -1,4 +1,4 @@
-import { z } from "zod";
+import {  z } from "zod";
 import { pool } from "./db";
 
 type Phase = "single" | "three";
@@ -18,7 +18,7 @@ const Transformer = z.object({
 
 // ২. Database থেকে বৈধ kVA-র তালিকা (একমাত্র জায়গা যেখানে query আছে)
 async function getAllowedKva(phase: Phase): Promise<number[]> {
-  console.log("DB Query is running")
+  console.log("DB Query is running", phase);
   const res = await pool.query(
     "SELECT kva::float8 FROM kva_options WHERE phase = $1 AND is_active = true",
     [phase],
@@ -28,12 +28,26 @@ async function getAllowedKva(phase: Phase): Promise<number[]> {
 }
 
 // ৩. ফর্মের kVA তালিকায় আছে কি না মেলানো
-const ValidTransformer = Transformer.refine(
-  async (data) => {
-    const allowed = await getAllowedKva(data.phase);
-    return allowed.includes(data.kva);
-  },
-  { message: "This kVA is not valid for the selected phase", path: ["kva"] },
-);
+async function validTransformer(input: unknown) {
+  const basic = Transformer.safeParse(input);
+  if (!basic.success) return basic;
 
-export { ValidTransformer, getAllowedKva };
+  const allowed = await getAllowedKva(basic.data.phase);
+  if (!allowed.includes(basic.data.kva)) {
+    return {
+      success: false as const,
+      error: {
+        issues: [
+          {
+            path: ["kva"],
+            message: "This KVA is not valid for the selected phase",
+          },
+        ],
+      },
+    };
+  }
+
+  return basic;
+}
+
+export { validTransformer, getAllowedKva };

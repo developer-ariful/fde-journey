@@ -1,14 +1,13 @@
 import express, { NextFunction, Request, Response } from "express";
-import { z } from "zod";
-import { ValidTransformer, getAllowedKva } from "./schema";
+import { validTransformer } from "./schema";
 
 const app = express();
 app.use(express.json());
 
 app.post("/transformers", async(req, res) => {
   try{
-    const result = await ValidTransformer.safeParseAsync(req.body);
-
+    throw new Error("test")
+    const result = await validTransformer(req.body);
     if(!result.success){
       res.status(400).json({errors: result.error.issues});
       return;
@@ -22,11 +21,11 @@ app.post("/transformers", async(req, res) => {
 });
 
 app.use((err: any, req: Request, res: Response, next: NextFunction) => {
-  if ((err.type = "entity.parse.failed")) {
+  if ((err.type === "entity.parse.failed")) {
     res.status(400).json({ message: "Invalid JSON" });
     return;
   }
   next(err);
 });
 
-app.listen(3000, () => console.log("http://locahost:3000"));
+app.listen(3000, () => console.log("http://localhost:3000"));
